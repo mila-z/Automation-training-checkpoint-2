@@ -10,6 +10,7 @@ import { uniqueTitle } from '../helpers/requests';
 let createdTitle: string;
 
 test('citizen submits a broken street light request', async ({ page }) => {
+  // await page.pause();
   createdTitle = uniqueTitle('Broken street light');
   await loginAs(page, 'Citizen');
   await page.getByRole('link', { name: 'New Request' }).click();
@@ -39,7 +40,8 @@ test('citizen submits a broken street light request', async ({ page }) => {
 
   // Step 5: Review
   await page.getByRole('button', { name: 'Submit Request' }).click();
-  await expect(page.getByText('Your service request has been submitted successfully!')).toBeVisible();
+  const successMessage = page.getByTestId('cs-submit-success').getByText('Your service request has been submitted successfully! Redirecting...')
+  await expect(successMessage).toBeVisible();
 });
 
 test('the new request shows up in My Requests as Submitted', async ({ page }) => {
