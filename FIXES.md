@@ -17,9 +17,12 @@ Changed the locator to getByRole('button', { name: 'Login', exact: true}). This 
 
 **What I saw (the error):**
 1. citizen submits a broken street light request test: A strict mode violation error was thrown when the test attempted to check whether the success message was visible. getByText('Your service request has been submitted successfully!') resolved to two elements insread of one.
+2. the new request shows up in My Requests as Submitted test: When executed on its own, the test failed with the error Error: locator.fill: value: expected string, got undefined.
 
 **Root cause (why it failed):**
 1. Two elements on the page matched the text of the success notification, making the locator ambiguous.
+2. The createdTitle variable was declared outside the test but was initilized only in the first test, resulting in a variable that was undefined in the second test.
 
 **Fix (what I changed and why this is the right fix):**
 1. Used getByTestId('cs-submit-success') before getByText() to search for the text only inside the success notification instead of the entire page. This makes the locator more specific.
+2. Initialized it inside the test, made a new request with this title and then searched for the result in the My Requests page. Also a verification for being redirected to the right page was added for a more reliable test.
