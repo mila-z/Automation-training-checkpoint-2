@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginAs } from '../helpers/auth';
-import { uniqueTitle, createRequest } from '../helpers/requests';
+import { uniqueTitle, submitRequest } from '../helpers/requests';
 
 // BROKEN TEST 2
 // Sometimes it passes, sometimes it does not. Run the second test on its own:
@@ -12,7 +12,7 @@ test('citizen submits a broken street light request', async ({ page }) => {
   const createdTitle: string = uniqueTitle('Broken street light');
   await loginAs(page, 'Citizen');
 
-  await createRequest(page, createdTitle);
+  await submitRequest(page, createdTitle);
 
 });
 
@@ -21,9 +21,9 @@ test('the new request shows up in My Requests as Submitted', async ({ page }) =>
   await page.goto('/citizen/requests');
   
   const createdTitle: string = uniqueTitle('Broken street light');
-  await createRequest(page, createdTitle);
+  await submitRequest(page, createdTitle);
   await expect(page).toHaveURL(/\/citizen\/requests$/);
-  
+
   await page.getByPlaceholder('Search requests').fill(createdTitle);
   const row = page.getByRole('row').filter({ hasText: createdTitle }).first();
   await expect(row).toContainText('Submitted');
