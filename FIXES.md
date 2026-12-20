@@ -16,7 +16,10 @@ Changed the locator to getByRole('button', { name: 'Login', exact: true}). This 
 ## Broken test 2 · `tests/broken/my-requests.spec.ts`
 
 **What I saw (the error):**
+1. citizen submits a broken street light request test: A strict mode violation error was thrown when the test attempted to check whether the success message was visible. getByText('Your service request has been submitted successfully!') resolved to two elements insread of one.
 
 **Root cause (why it failed):**
+1. Two elements on the page matched the text of the success notification, making the locator ambiguous.
 
 **Fix (what I changed and why this is the right fix):**
+1. Used getByTestId('cs-submit-success') before getByText() to search for the text only inside the success notification instead of the entire page. This makes the locator more specific.
