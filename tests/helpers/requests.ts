@@ -8,35 +8,42 @@ export function uniqueTitle(prefix = 'Test request'): string {
   return `${prefix} ${Date.now().toString(36)}-${test.info().workerIndex}`;
 }
 
-export async function createRequest(page:Page, createdTitle: string) : Promise<void> {
-  await page.getByRole('link', { name: 'New Request' }).click();
-
+export async function step1(page: Page, title: string) : Promise<void> {
   // Step 1: Basic Information
-  await page.getByRole('textbox', { name: 'Title' }).fill(createdTitle);
+  await page.getByRole('textbox', { name: 'Title' }).fill(title);
   await page.getByRole('textbox', { name: 'Description' }).fill('The lamp in front of no. 12 has been off for a week.');
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: 'Roads & Infrastructure' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
+}
 
+export async function step2(page: Page) : Promise<void> {
   // Step 2: Location Details
   await page.getByRole('textbox', { name: 'Street Address' }).fill('12 Main St');
   await page.getByRole('textbox', { name: 'City' }).fill('Sofia');
   await page.getByRole('textbox', { name: 'Postal Code' }).fill('1000');
   await page.getByRole('textbox', { name: 'Location Description' }).fill('In front of the bakery');
   await page.getByRole('button', { name: 'Next' }).click();
+}
 
+export async function step3(page: Page) : Promise<void> {
   // Step 3: Contact Information
   await page.getByRole('textbox', { name: 'Email' }).fill('john@example.com');
   await page.getByRole('textbox', { name: 'Phone' }).fill('+359888123456');
   await page.getByRole('button', { name: 'Next' }).click();
+}
 
+export async function step4(page: Page) : Promise<void> {
   // Step 4: Additional Details
   await page.getByRole('checkbox', { name: 'I agree to the terms and conditions' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
+}
 
+export async function step5(page: Page) : Promise<void> {
   // Step 5: Review
   await page.getByRole('button', { name: 'Submit Request' }).click();
-  const successMessage = page.getByTestId('cs-submit-success').getByText('Your service request has been submitted successfully! Redirecting...')
+  const successMessage = page.getByTestId('cs-submit-success');
+  await expect(successMessage).toContainText('Your service request has been submitted successfully! Redirecting...');
   await expect(successMessage).toBeVisible();
 }
 
@@ -52,5 +59,10 @@ export async function createRequest(page:Page, createdTitle: string) : Promise<v
  * - "Saved" means you SEE it: the success message, then the redirect to /citizen/requests.
  */
 export async function submitRequest(page: Page, title: string): Promise<void> {
-  throw new Error(`TODO: write submitRequest (asked to submit "${title}" on ${page.url()})`);
+  await page.getByRole('link', { name: 'New Request' }).click();
+  await step1(page, title);
+  await step2(page);
+  await step3(page);
+  await step4(page);
+  await step5(page);
 }
